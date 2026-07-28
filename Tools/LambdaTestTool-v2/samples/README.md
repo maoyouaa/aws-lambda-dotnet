@@ -11,7 +11,7 @@ Runnable starter functions for the [AWS Lambda Test Tool](../README.md). Each is
 
 ## Prerequisites
 
-- .NET 8 SDK or later.
+- .NET 10 SDK (the samples target `net10.0`). To build them with an older SDK, change `<TargetFramework>` to `net8.0` or `net9.0`.
 - The test tool installed: `dotnet tool install -g amazon.lambda.testtool` (see the [main README](../README.md#prerequisites)).
 
 Start with [`AddFunctionTopLevel`](AddFunctionTopLevel) if you're new — it's the lowest-friction path from install to a working invocation.

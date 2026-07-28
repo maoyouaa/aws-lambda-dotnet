@@ -48,13 +48,13 @@ dotnet lambda-test-tool start --lambda-emulator-port 5050 --api-gateway-emulator
 
 ```bash
 # Linux/macOS
-cd bin/Debug/net8.0
+cd bin/Debug/net10.0
 export AWS_LAMBDA_RUNTIME_API="localhost:5050/AddLambdaFunction"
 
 dotnet exec \
     --depsfile ./AddFunctionClassLibrary.deps.json \
     --runtimeconfig ./AddFunctionClassLibrary.runtimeconfig.json \
-    "$HOME/.dotnet/tools/.store/amazon.lambda.testtool/{TEST_TOOL_VERSION}/amazon.lambda.testtool/{TEST_TOOL_VERSION}/content/Amazon.Lambda.RuntimeSupport/net8.0/Amazon.Lambda.RuntimeSupport.TestTool.dll" \
+    "$HOME/.dotnet/tools/.store/amazon.lambda.testtool/{TEST_TOOL_VERSION}/amazon.lambda.testtool/{TEST_TOOL_VERSION}/content/Amazon.Lambda.RuntimeSupport/net10.0/Amazon.Lambda.RuntimeSupport.TestTool.dll" \
     "AddFunctionClassLibrary::AddFunctionClassLibrary.Function::Add"
 ```
 
@@ -69,10 +69,10 @@ curl "http://localhost:5051/add/5/3"
 
 The committed [`launchSettings.json`](Properties/launchSettings.json) wraps the same command as an `Executable` profile you can launch with F5. Before using it, replace `{TEST_TOOL_VERSION}` (it appears **twice** in the `commandLineArgs` `.store` path) with your installed version.
 
-The other values are already set for this project: target framework `net8.0`, deps/runtimeconfig file names, and the handler string.
+The other values are already set for this project: target framework `net10.0`, deps/runtimeconfig file names, and the handler string.
 
 > This profile relies on the IDE expanding `$(Configuration)` and resolving `workingDirectory`. Plain `dotnet run --launch-profile` does **not** do this — use the command-line steps above outside an IDE.
 
-> The profile is written for **Windows** (`%USERPROFILE%`, backslashes). On **Linux/macOS**, replace `%USERPROFILE%` with `$HOME` and use forward slashes in `workingDirectory` (`./bin/$(Configuration)/net8.0`).
+> The profile is written for **Windows** (`%USERPROFILE%`, backslashes). On **Linux/macOS**, replace `%USERPROFILE%` with `$HOME` and use forward slashes in `workingDirectory` (`./bin/$(Configuration)/net10.0`).
 
 Then set `APIGATEWAY_EMULATOR_ROUTE_CONFIG`, start the test tool (steps 2–3 above), press F5 on the `LambdaTestTool` profile, and invoke with the step 5 curl.

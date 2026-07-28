@@ -56,6 +56,8 @@ dotnet new lambda.EmptyFunction --name AddLambdaFunction
 cd AddLambdaFunction/src/AddLambdaFunction
 ```
 
+> The current `lambda.EmptyFunction` template targets `net10.0`, so building the generated project needs a .NET 10 SDK. If you only have .NET 8 or 9 installed, edit the `<TargetFramework>` in the generated `.csproj` to `net8.0` (or `net9.0`) before continuing.
+
 Replace the contents of `Function.cs` with a top-level-statements handler:
 
 ```csharp
@@ -200,7 +202,7 @@ dotnet lambda-test-tool start --api-gateway-emulator-port 5051 --api-gateway-emu
 
 You must also set the `APIGATEWAY_EMULATOR_ROUTE_CONFIG` environment variable to map routes to functions — see [API Gateway Configuration](#api-gateway-configuration).
 
-> **Choose the mode to match your handler.** `Rest`, `HttpV1`, and `HttpV2` differ in the request event shape and how the response is interpreted. A handler taking `APIGatewayHttpApiV2ProxyRequest` (like the Quick Start) must use `HttpV2`; `APIGatewayProxyRequest` is used by `Rest` and `HttpV1`. A mismatch typically produces an HTTP 502. `HttpV2` is the default if `--api-gateway-emulator-mode` is omitted.
+> **Choose the mode to match your handler.** `Rest`, `HttpV1`, and `HttpV2` differ in the request event shape and how the response is interpreted. A handler taking `APIGatewayHttpApiV2ProxyRequest` (like the Quick Start) must use `HttpV2`; `APIGatewayProxyRequest` is used by `Rest` and `HttpV1`. A mismatch typically produces an HTTP 502. `--api-gateway-emulator-mode` is required whenever you start the API Gateway emulator (`--api-gateway-emulator-port` / `--api-gateway-emulator-https-port`) — the `start` command errors if it's omitted.
 
 ### Combined Mode
 
@@ -223,12 +225,12 @@ All options belong to the `start` command (`dotnet lambda-test-tool start ...`).
 | `--lambda-emulator-host <HOST>` | Host for the web UI. Any value other than an IP or `localhost` (e.g. `*`, `+`) binds to all public addresses. | `localhost` |
 | `--lambda-emulator-https-port <PORT>` | HTTPS port for the web UI. Requires certs configured for the host. | — |
 | `--api-gateway-emulator-port <PORT>` | Port for the API Gateway emulator. If set, the emulator starts (requires `--api-gateway-emulator-mode`). | — |
-| `--api-gateway-emulator-mode <MODE>` | API Gateway mode: `Rest`, `HttpV1`, or `HttpV2`. | `HttpV2` |
+| `--api-gateway-emulator-mode <MODE>` | API Gateway mode: `Rest`, `HttpV1`, or `HttpV2`. Required when the API Gateway emulator is started. | — |
 | `--api-gateway-emulator-https-port <PORT>` | HTTPS port for the API Gateway emulator. Requires certs configured for the host. | — |
 | `--sqs-eventsource-config <CONFIG>` | Configure an [SQS event source](#sqs-event-source). | — |
 | `--dynamodbstreams-eventsource-config <CONFIG>` | Configure a [DynamoDB Streams event source](#dynamodb-streams-event-source). | — |
 | `--no-launch-window` | Do not auto-launch the web UI in a browser. | off |
-| `--config-storage-path <PATH>` | Absolute path for [saving settings and requests](#saving-requests). | — |
+| `--config-storage-path <PATH>` | Path for [saving settings and requests](#saving-requests). A relative path is resolved against the current directory. | — |
 
 The tool also has an `info` command:
 
@@ -265,7 +267,7 @@ You can save request payloads for quick reuse. Saved requests appear in a dropdo
 Saving is only enabled when you provide a storage path at startup, because requests are persisted to disk there:
 
 ```
-dotnet lambda-test-tool start --lambda-emulator-port 5050 --config-storage-path <absolute-path>
+dotnet lambda-test-tool start --lambda-emulator-port 5050 --config-storage-path <path>
 ```
 
 ### Light / Dark Theme
@@ -470,7 +472,7 @@ dotnet build
 
 #### Run it from the command line
 
-Set [`AWS_LAMBDA_RUNTIME_API`](#the-aws_lambda_runtime_api-environment-variable), then launch the function assembly under the test tool's runtime support shim. From the build output directory (e.g. `bin/Debug/net8.0`):
+Set [`AWS_LAMBDA_RUNTIME_API`](#the-aws_lambda_runtime_api-environment-variable), then launch the function assembly under the test tool's runtime support shim. From the build output directory (e.g. `bin/Debug/net10.0`):
 
 ```bash
 # Linux/macOS
@@ -488,7 +490,7 @@ On Windows (PowerShell), the shim path is under `$env:USERPROFILE\.dotnet\tools\
 Replace the three placeholders:
 
 1. **`{TEST_TOOL_VERSION}`** — your installed test tool version (appears **twice** in the `.store` path). Find it with `dotnet lambda-test-tool info` or `dotnet tool list -g`.
-2. **`{TARGET_FRAMEWORK}`** — your Lambda project's target framework, e.g. `net8.0`.
+2. **`{TARGET_FRAMEWORK}`** — your Lambda project's target framework, e.g. `net10.0`.
 3. **`{FUNCTION_HANDLER}`** — your handler in the form `<assembly>::<namespace>.<class>::<method>`, e.g. `MyLambdaFunction::MyLambdaFunction.Function::Add`.
 
 > The runtime support assembly is named `Amazon.Lambda.RuntimeSupport.TestTool.dll` (not `Amazon.Lambda.RuntimeSupport.dll`) to avoid conflicting with the version your function already references.
